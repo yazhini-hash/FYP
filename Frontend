@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fruitpedia - Centralized Fruit Data</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: black;
+      background: linear-gradient(to right,#ffecd2,#fcb69f);
+      background-repeat: no-repeat;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #ff6600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #ff6600;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #e65c00;
+    }
+
+    /* Fruitpedia Dashboard */
+    #dashboard {
+      display: none;
+      width: 100%;
+      max-width: 1000px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+    }
+
+    #dashboard h1 {
+      color: #28a745;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #28a745;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    .scroll-box {
+      max-height: 500px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body style="background-image:url(fruit2.png);">
+  <!-- Login Page -->
+  <div class="container" id="loginBox">
+    <h2>Fruitpedia Login</h2>
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <h1>🍎 Fruitpedia - Centralized Platform for Fruit Nutritional Data Management</h1>
+    <div class="scroll-box">
+      <table id="fruitTable">
+        <tr>
+          <th>Fruit</th>
+          <th>Calories (per 100g)</th>
+          <th>Main Vitamin</th>
+          <th>Health Benefit</th>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Simulated fruit database (80+ fruits)
+    const fruits = [
+      {name: "Apple", cal: 52, vitamin: "C", benefit: "Good for heart health"},
+      {name: "Banana", cal: 89, vitamin: "B6", benefit: "Boosts energy"},
+      {name: "Orange", cal: 47, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Mango", cal: 60, vitamin: "A", benefit: "Good for eyesight"},
+      {name: "Grapes", cal: 69, vitamin: "K", benefit: "Supports healthy bones"},
+      {name: "Pineapple", cal: 50, vitamin: "C", benefit: "Helps digestion"},
+      {name: "Papaya", cal: 43, vitamin: "A", benefit: "Supports skin health"},
+      {name: "Strawberry", cal: 32, vitamin: "C", benefit: "Antioxidant rich"},
+      {name: "Blueberry", cal: 57, vitamin: "C", benefit: "Brain health"},
+      {name: "Watermelon", cal: 30, vitamin: "A", benefit: "Hydration"},
+      {name: "Kiwi", cal: 41, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Pear", cal: 57, vitamin: "C", benefit: "Supports digestion"},
+      {name: "Peach", cal: 39, vitamin: "A", benefit: "Good for skin"},
+      {name: "Plum", cal: 46, vitamin: "C", benefit: "Improves metabolism"},
+      {name: "Cherry", cal: 50, vitamin: "C", benefit: "Anti-inflammatory"},
+      {name: "Pomegranate", cal: 83, vitamin: "C", benefit: "Rich in antioxidants"},
+      {name: "Guava", cal: 68, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Lychee", cal: 66, vitamin: "C", benefit: "Promotes blood circulation"},
+      {name: "Apricot", cal: 48, vitamin: "A", benefit: "Good for vision"},
+      {name: "Fig", cal: 74, vitamin: "K", benefit: "Supports digestion"},
+      {name: "Coconut", cal: 354, vitamin: "E", benefit: "Boosts energy"},
+      {name: "Dragonfruit", cal: 50, vitamin: "C", benefit: "Rich in antioxidants"},
+      {name: "Blackberry", cal: 43, vitamin: "C", benefit: "Supports immunity"},
+      {name: "Raspberry", cal: 52, vitamin: "C", benefit: "Rich in fiber"},
+      {name: "Cranberry", cal: 46, vitamin: "C", benefit: "Good for urinary tract"},
+      {name: "Jackfruit", cal: 95, vitamin: "C", benefit: "Boosts energy"},
+      {name: "Durian", cal: 147, vitamin: "C", benefit: "Rich in nutrients"},
+      {name: "Mulberry", cal: 43, vitamin: "C", benefit: "Good for blood health"},
+      {name: "Passionfruit", cal: 97, vitamin: "A", benefit: "Rich in fiber"},
+      {name: "Custard Apple", cal: 94, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Tamarind", cal: 239, vitamin: "B", benefit: "Aids digestion"},
+      {name: "Olive", cal: 115, vitamin: "E", benefit: "Good for heart"},
+      {name: "Avocado", cal: 160, vitamin: "K", benefit: "Rich in healthy fats"},
+      {name: "Cantaloupe", cal: 34, vitamin: "A", benefit: "Supports hydration"},
+      {name: "Starfruit", cal: 31, vitamin: "C", benefit: "Good for immunity"},
+      {name: "Gooseberry", cal: 44, vitamin: "C", benefit: "Improves digestion"},
+      {name: "Persimmon", cal: 81, vitamin: "A", benefit: "Rich in antioxidants"},
+      {name: "Quince", cal: 57, vitamin: "C", benefit: "Supports digestion"},
+      {name: "Soursop", cal: 66, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Longan", cal: 60, vitamin: "C", benefit: "Boosts energy"},
+      {name: "Sapodilla", cal: 83, vitamin: "A", benefit: "Supports bones"},
+      {name: "Mandarin", cal: 53, vitamin: "C", benefit: "Rich in antioxidants"},
+      {name: "Clementine", cal: 47, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Loquat", cal: 47, vitamin: "A", benefit: "Supports vision"},
+      {name: "Date", cal: 282, vitamin: "B6", benefit: "Natural energy source"},
+      {name: "Prune", cal: 240, vitamin: "K", benefit: "Aids digestion"},
+      {name: "Elderberry", cal: 73, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Jujube", cal: 79, vitamin: "C", benefit: "Supports blood health"},
+      {name: "Rambutan", cal: 68, vitamin: "C", benefit: "Boosts skin health"},
+      {name: "Mangosteen", cal: 73, vitamin: "C", benefit: "Anti-inflammatory"},
+      {name: "Currant", cal: 56, vitamin: "C", benefit: "Rich in antioxidants"},
+      {name: "Ackee", cal: 151, vitamin: "C", benefit: "Supports energy"},
+      {name: "Breadfruit", cal: 103, vitamin: "C", benefit: "Rich in fiber"},
+      {name: "Nectarine", cal: 44, vitamin: "A", benefit: "Good for skin"},
+      {name: "Pomelo", cal: 38, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Salak (Snake Fruit)", cal: 82, vitamin: "C", benefit: "Good for digestion"},
+      {name: "Medlar", cal: 47, vitamin: "C", benefit: "Supports digestion"},
+      {name: "Marang", cal: 98, vitamin: "C", benefit: "Rich in fiber"},
+      {name: "Santol", cal: 88, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Feijoa", cal: 55, vitamin: "C", benefit: "Supports digestion"},
+      {name: "Buddha’s Hand", cal: 20, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Horned Melon", cal: 44, vitamin: "C", benefit: "Hydration"},
+      {name: "Sugar Apple", cal: 94, vitamin: "C", benefit: "Boosts energy"},
+      {name: "Bael", cal: 137, vitamin: "C", benefit: "Good for digestion"},
+      {name: "Bilberry", cal: 43, vitamin: "C", benefit: "Eye health"},
+      {name: "Cupuacu", cal: 65, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Aronia Berry", cal: 47, vitamin: "C", benefit: "Antioxidant-rich"},
+      {name: "Cloudberry", cal: 50, vitamin: "C", benefit: "Boosts immunity"},
+      {name: "Huckleberry", cal: 37, vitamin: "C", benefit: "Good for vision"},
+      {name: "Sea Buckthorn", cal: 82, vitamin: "C", benefit: "Supports immunity"},
+      {name: "White Sapote", cal: 134, vitamin: "C", benefit: "Supports energy"},
+      {name: "Rose Apple", cal: 25, vitamin: "C", benefit: "Hydration"},
+      {name: "Ice Apple", cal: 43, vitamin: "C", benefit: "Cooling effect"},
+      {name: "Langsat", cal: 57, vitamin: "C", benefit: "Boosts digestion"},
+      {name: "Kei Apple", cal: 76, vitamin: "C", benefit: "Supports immunity"},
+      {name: "Monkey Apple", cal: 80, vitamin: "C", benefit: "Good for digestion"}
+    ];
+
+    function login() {
+      let user = document.getElementById("username").value;
+      let pass = document.getElementById("password").value;
+
+      // Demo login check
+      if(user !== "" && pass !== "") {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        loadFruits();
+      } else {
+        alert("Invalid Username or Password! Try admin / fruit");
+      }
+    }
+
+    function loadFruits() {
+      const table = document.getElementById("fruitTable");
+      fruits.forEach(f => {
+        let row = `<tr>
+          <td>${f.name}</td>
+          <td>${f.cal}</td>
+          <td>${f.vitamin}</td>
+          <td>${f.benefit}</td>
+        </tr>`;
+        table.innerHTML += row;
+      });
+    }
+  </script>
+</body>
+</html>    
